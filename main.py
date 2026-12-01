@@ -61,7 +61,7 @@ def scan_website():
     REQUEST_TIMEOUT = 5
 
     if target_url:
-        with open('wordlist.txt', 'r') as f:
+        with open('wordlist.txt', 'r', errors='ignore') as f:
             scan_result.clear()
             for line in f:
                 line = line.rstrip('\n')
@@ -149,7 +149,7 @@ def scan_website():
 
 
 def show_wordlist():
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         for index, line in enumerate(f, start=1):
             print(f"[{index}] {line.rstrip('\n')}")
 
@@ -160,7 +160,7 @@ def add_path():
         f.write(f'\n{add_path_cmd}')
 
 def remove_path():
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         lines = f.readlines()
 
     for index, path in enumerate(lines, start=1):
@@ -185,7 +185,7 @@ def save_report():
         report.write('========== WebRecon Report ==========')
         report.write(f'\nTarget-URL: {target_url}\n')
 
-        with open('wordlist.txt', 'r') as f:
+        with open('wordlist.txt', 'r', errors='ignore') as f:
             count_words = len(f.readlines())
             report.write(f'Wordlist entries: {count_words}\n')
 
@@ -259,7 +259,7 @@ def analyze_result():
 
     analysis.append('========== ANALYSIS ==========\n')
 
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         analysis.append(f'Total paths: {len(f.readlines())}\n')
 
     analysis.append('Scan result:\n')
@@ -318,7 +318,7 @@ def exit_program():
 
 menu()
 
-actions = {
+ACTIONS = {
     1: menu,
     2: set_target,
     3: scan_website,
@@ -335,8 +335,8 @@ while True:
     try:
         cmd = int(input('\nSelect an option(1-10): '))
 
-        if cmd in actions:
-            actions[cmd]()
+        if cmd in ACTIONS:
+            ACTIONS[cmd]()
         else:
             print('Non-existent option!')
 
