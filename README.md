@@ -1,4 +1,5 @@
-![Static Badge](https://img.shields.io/badge/version-1.0.1-green?style=flat) ![Static Badge](https://img.shields.io/badge/license-No%20license-darkred?style=flat)
+![Static Badge](https://img.shields.io/badge/version-1.0.1-green?style=flat) ![Static Badge](https://img.shields.io/badge/license-No%20license-darkred?style=flat) ![Static Badge](https://img.shields.io/badge/python-3.15-blue)
+
 
 
 
