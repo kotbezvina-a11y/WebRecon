@@ -18,7 +18,7 @@ OPTIONS = [
     'Exit'
 ]
 
-target_url = None
+target_url: str | None = None
 
 scan_result, analysis, raw_data = {}, [], []
 
@@ -60,79 +60,7 @@ def scan_website():
     url_error = False
     REQUEST_TIMEOUT = 5
 
-    if target_url:
-        with open('wordlist.txt', 'r') as f:
-            scan_result.clear()
-            for line in f:
-                line = line.rstrip('\n')
-                if not line.startswith('/'):
-                    line = '/' + line
-                if line.endswith('/') and len(line) > 1:
-                    line = line.rstrip('/')
-                scan_result[line] = {}
-                scan_result[line]['Status'] = 'Waiting'
-                scan_result[line]['Size'] = None
-
-            for url_key in scan_result.keys():
-                request = urllib.request.Request(
-                    target_url + url_key,
-                    method="HEAD"
-                )
-
-                try:
-                    with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
-                        scan_result[url_key]['Status'] = response.status
-                        raw_size = response.headers.get('Content-Length')
-
-                        if raw_size and raw_size.strip().isdigit():
-                            scan_result[url_key]['Size'] = int(raw_size)
-                        else:
-                            scan_result[url_key]['Size'] = 0
-
-                except urllib.error.HTTPError as e:
-                    scan_result[url_key]['Status'] = e.code
-                    raw_size = e.headers.get('Content-Length')
-                    scan_result[url_key]['Size'] = int(raw_size) if raw_size is not None else 0
-
-                    if not scan_result[url_key]['Size']:
-                        scan_result[url_key]['Size'] = 'Unknown'
-
-                except urllib.error.URLError as e:
-                    scan_result[url_key]['Status'] = 'URL-Error'
-                    scan_result[url_key]['Size'] = 'Unknown'
-
-                    if not url_error:
-                        print(
-                            f'\nERROR! It seems you have specified a non-existent URL'
-                              'or you do not have an internet connection!'
-                        )
-                        debugger_instruction = input('Show error details? (y/n): ')
-
-                        if debugger_instruction == 'y' or debugger_instruction == 'n':
-                            url_error = True
-
-                    if debugger_instruction == 'y':
-                        print(f'{url_key} {e}\n')
-                    elif debugger_instruction == 'n':
-                        break
-                    else:
-                        print('Non-existent option!')
-
-            print('\nScan completed successfully!')
-            while True:
-                pop_up = input('Would you like to view the scan results? (y/n): ')
-
-                if pop_up == 'y':
-                    view_result()
-                    break
-
-                elif pop_up == 'n':
-                    break
-
-                else:
-                    print('Unknown argument!')
-
-    else:
+    if target_url is None:
         print('No URL address selected!')
 
         while True:
@@ -140,16 +68,89 @@ def scan_website():
 
             if pop_up == 'y':
                 set_target()
-                scan_website()
                 break
+
             elif pop_up == 'n':
-                break
+                return
+
             else:
                 print('Invalid argument!')
 
+    with open('wordlist.txt', 'r', errors='ignore') as f:
+        scan_result.clear()
+        for line in f:
+            line = line.rstrip('\n')
+            if not line.startswith('/'):
+                line = '/' + line
+            if line.endswith('/') and len(line) > 1:
+                line = line.rstrip('/')
+            scan_result[line] = {}
+            scan_result[line]['Status'] = 'Waiting'
+            scan_result[line]['Size'] = None
+
+        for url_key in scan_result.keys():
+            request = urllib.request.Request(
+                target_url + url_key,
+                method="HEAD"
+            )
+
+            try:
+                with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:
+                    scan_result[url_key]['Status'] = response.status
+                    raw_size = response.headers.get('Content-Length')
+
+                    if raw_size and raw_size.strip().isdigit():
+                        scan_result[url_key]['Size'] = int(raw_size)
+                    else:
+                        scan_result[url_key]['Size'] = 0
+
+            except urllib.error.HTTPError as e:
+                scan_result[url_key]['Status'] = e.code
+                raw_size = e.headers.get('Content-Length')
+                scan_result[url_key]['Size'] = int(raw_size) if raw_size is not None else 0
+
+                if not scan_result[url_key]['Size']:
+                    scan_result[url_key]['Size'] = 'Unknown'
+
+            except urllib.error.URLError as e:
+                scan_result[url_key]['Status'] = 'URL-Error'
+                scan_result[url_key]['Size'] = 'Unknown'
+
+                if not url_error:
+                    print(
+                        f'\nERROR! It seems you have specified a non-existent URL'
+                          'or you do not have an internet connection!'
+                    )
+                    debugger_instruction = input('Show error details? (y/n): ')
+
+                    if debugger_instruction == 'y' or debugger_instruction == 'n':
+                        url_error = True
+
+                if debugger_instruction == 'y':
+                    print(f'{url_key} {e}\n')
+
+                elif debugger_instruction == 'n':
+                    break
+
+                else:
+                    print('Non-existent option!')
+
+        print('\nScan completed successfully!')
+        while True:
+            pop_up = input('Would you like to view the scan results? (y/n): ')
+
+            if pop_up == 'y':
+                view_result()
+                break
+
+            elif pop_up == 'n':
+                break
+
+            else:
+                print('Unknown argument!')
 
 def show_wordlist():
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         for index, line in enumerate(f, start=1):
             print(f"[{index}] {line.rstrip('\n')}")
 
@@ -160,7 +161,7 @@ def add_path():
         f.write(f'\n{add_path_cmd}')
 
 def remove_path():
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         lines = f.readlines()
 
     for index, path in enumerate(lines, start=1):
@@ -185,7 +186,7 @@ def save_report():
         report.write('========== WebRecon Report ==========')
         report.write(f'\nTarget-URL: {target_url}\n')
 
-        with open('wordlist.txt', 'r') as f:
+        with open('wordlist.txt', 'r', errors='ignore') as f:
             count_words = len(f.readlines())
             report.write(f'Wordlist entries: {count_words}\n')
 
@@ -259,7 +260,7 @@ def analyze_result():
 
     analysis.append('========== ANALYSIS ==========\n')
 
-    with open('wordlist.txt', 'r') as f:
+    with open('wordlist.txt', 'r', errors='ignore') as f:
         analysis.append(f'Total paths: {len(f.readlines())}\n')
 
     analysis.append('Scan result:\n')
@@ -318,7 +319,7 @@ def exit_program():
 
 menu()
 
-actions = {
+ACTIONS = {
     1: menu,
     2: set_target,
     3: scan_website,
@@ -335,8 +336,8 @@ while True:
     try:
         cmd = int(input('\nSelect an option(1-10): '))
 
-        if cmd in actions:
-            actions[cmd]()
+        if cmd in ACTIONS:
+            ACTIONS[cmd]()
         else:
             print('Non-existent option!')
 
